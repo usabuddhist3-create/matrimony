@@ -19,6 +19,14 @@ export default async function DashboardPage() {
     .eq("id", user.id)
     .maybeSingle();
 
+  const { data: adminRow } = await supabase
+    .from("admins")
+    .select("id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  const isAdmin = !!adminRow;
+
   return (
     <main className="min-h-screen bg-[#FAFBFC] px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
@@ -91,20 +99,22 @@ export default async function DashboardPage() {
               </NextLink>
             </div>
 
-            <div className="rounded-2xl border border-[#E5EAF1] bg-[#FAFBFC] p-5">
-              <h2 className="font-[var(--font-heading)] text-xl text-[#26303D]">
-                Admin
-              </h2>
-              <p className="mt-2 text-sm text-[#5C6675]">
-                Access admin tools and site settings.
-              </p>
-              <NextLink
-                href="/admin"
-                className="mt-4 inline-block rounded-xl border border-[#E5EAF1] bg-white px-4 py-2 text-sm font-semibold text-[#5F6F94] hover:bg-[#F7F9FC]"
-              >
-                Admin Panel
-              </NextLink>
-            </div>
+            {isAdmin ? (
+              <div className="rounded-2xl border border-[#E5EAF1] bg-[#FAFBFC] p-5">
+                <h2 className="font-[var(--font-heading)] text-xl text-[#26303D]">
+                  Admin
+                </h2>
+                <p className="mt-2 text-sm text-[#5C6675]">
+                  Access admin tools and site settings.
+                </p>
+                <NextLink
+                  href="/admin"
+                  className="mt-4 inline-block rounded-xl border border-[#E5EAF1] bg-white px-4 py-2 text-sm font-semibold text-[#5F6F94] hover:bg-[#F7F9FC]"
+                >
+                  Admin Panel
+                </NextLink>
+              </div>
+            ) : null}
           </div>
 
           <form action="/auth/signout" method="post" className="mt-8">
