@@ -4,6 +4,8 @@ import { FormEvent, useState } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import BackButton from "@/components/ui/back-button";
+
 
 export default function LoginPage() {
   const supabase = createClient();
@@ -38,8 +40,11 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#FAFBFC] px-4 py-10 sm:px-6 lg:px-8">
       <div className="w-full max-w-md rounded-[28px] border border-[#E5EAF1] bg-white p-6 shadow-[0_12px_32px_rgba(38,48,61,0.06)] sm:p-8">
-        <div className="inline-flex rounded-full bg-[#EEF3FA] px-3 py-1 text-xs font-semibold text-[#5F6F94]">
-          Sign In
+        <div className="flex items-center justify-between">
+          <div className="inline-flex rounded-full bg-[#EEF3FA] px-3 py-1 text-xs font-semibold text-[#5F6F94]">
+            Sign In
+          </div>
+         <BackButton href="/" label="Back to Home" />
         </div>
 
         <h1 className="mt-4 font-[var(--font-heading)] text-3xl text-[#26303D]">

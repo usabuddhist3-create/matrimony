@@ -3,13 +3,16 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import BackButton from "@/components/ui/back-button";
 
 export default function CreateProfilePage() {
   const supabase = createClient();
   const router = useRouter();
 
-  const [loading, setLoading] = useState(false);
+  const [pageLoading, setPageLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [hasProfile, setHasProfile] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [gender, setGender] = useState("");
@@ -29,23 +32,58 @@ export default function CreateProfilePage() {
   const [aboutMe, setAboutMe] = useState("");
 
   useEffect(() => {
-    async function checkUser() {
+    async function loadProfile() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
 
       if (!user) {
         router.push("/login");
+        return;
       }
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        setMessage(error.message);
+        setPageLoading(false);
+        return;
+      }
+
+      if (data) {
+        setHasProfile(true);
+        setFullName(data.full_name ?? "");
+        setGender(data.gender ?? "");
+        setDob(data.dob ?? "");
+        setReligion(data.religion ?? "");
+        setCaste(data.caste ?? "");
+        setMotherTongue(data.mother_tongue ?? "");
+        setMaritalStatus(data.marital_status ?? "");
+        setHeightCm(data.height_cm ? String(data.height_cm) : "");
+        setEducation(data.education ?? "");
+        setOccupation(data.occupation ?? "");
+        setIncome(data.income ?? "");
+        setCountry(data.country ?? "");
+        setStateName(data.state ?? "");
+        setCity(data.city ?? "");
+        setFamilyDetails(data.family_details ?? "");
+        setAboutMe(data.about_me ?? "");
+      }
+
+      setPageLoading(false);
     }
 
-    checkUser();
+    loadProfile();
   }, [router, supabase]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-    setLoading(true);
+    setSaving(true);
 
     const {
       data: { user },
@@ -54,57 +92,77 @@ export default function CreateProfilePage() {
 
     if (userError || !user) {
       setMessage("You must be logged in.");
-      setLoading(false);
+      setSaving(false);
       return;
     }
 
-    const { error } = await supabase.from("profiles").upsert({
+    const payload = {
       id: user.id,
-      full_name: fullName,
-      gender: gender,
+      full_name: fullName.trim(),
+      gender: gender || null,
       dob: dob || null,
-      religion: religion,
-      caste: caste,
-      mother_tongue: motherTongue,
-      marital_status: maritalStatus,
+      religion: religion.trim() || null,
+      caste: caste.trim() || null,
+      mother_tongue: motherTongue.trim() || null,
+      marital_status: maritalStatus.trim() || null,
       height_cm: heightCm ? Number(heightCm) : null,
-      education: education,
-      occupation: occupation,
-      income: income,
-      country: country,
-      state: stateName,
-      city: city,
-      family_details: familyDetails,
-      about_me: aboutMe,
+      education: education.trim() || null,
+      occupation: occupation.trim() || null,
+      income: income.trim() || null,
+      country: country.trim() || null,
+      state: stateName.trim() || null,
+      city: city.trim() || null,
+      family_details: familyDetails.trim() || null,
+      about_me: aboutMe.trim() || null,
       updated_at: new Date().toISOString(),
-    });
+    };
+
+    const { error } = await supabase.from("profiles").upsert(payload);
 
     if (error) {
       setMessage(error.message);
-      setLoading(false);
+      setSaving(false);
       return;
     }
 
-    setMessage("Profile saved successfully.");
-    setLoading(false);
-    router.push("/dashboard");
-    router.refresh();
+    setMessage(hasProfile ? "Profile updated successfully." : "Profile created successfully.");
+    setHasProfile(true);
+    setSaving(false);
+
+    setTimeout(() => {
+      router.push("/dashboard");
+      router.refresh();
+    }, 800);
+  }
+
+  if (pageLoading) {
+    return (
+      <main className="min-h-screen bg-[#FAFBFC] px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-4xl rounded-[28px] border border-[#E5EAF1] bg-white p-8 shadow-[0_12px_32px_rgba(38,48,61,0.06)]">
+          <p className="text-sm text-[#5C6675]">Loading profile...</p>
+        </div>
+      </main>
+    );
   }
 
   return (
     <main className="min-h-screen bg-[#FAFBFC] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
         <div className="rounded-[28px] border border-[#E5EAF1] bg-white p-6 shadow-[0_12px_32px_rgba(38,48,61,0.06)] sm:p-8">
+          <div className="mb-4">
+            <BackButton href="/dashboard" label="Back to Dashboard" />
+          </div>
+
           <div className="inline-flex rounded-full bg-[#EEF3FA] px-3 py-1 text-xs font-semibold text-[#5F6F94]">
-            Create Profile
+            {hasProfile ? "Update Profile" : "Create Profile"}
           </div>
 
           <h1 className="mt-4 font-[var(--font-heading)] text-3xl text-[#26303D]">
-            Complete your profile
+            {hasProfile ? "Edit your profile" : "Complete your profile"}
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-[#5C6675]">
-            Fill in your basic biodata. We can expand this later.
+            Fill in your matrimony biodata. You can update it anytime.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -312,10 +370,14 @@ export default function CreateProfilePage() {
             <div className="sm:col-span-2">
               <button
                 type="submit"
-                disabled={loading}
+                disabled={saving}
                 className="w-full rounded-2xl bg-[#5F6F94] px-4 py-3 font-semibold text-white transition hover:bg-[#4E5D80] disabled:opacity-60"
               >
-                {loading ? "Saving..." : "Save Profile"}
+                {saving
+                  ? "Saving..."
+                  : hasProfile
+                  ? "Update Profile"
+                  : "Save Profile"}
               </button>
             </div>
           </form>
