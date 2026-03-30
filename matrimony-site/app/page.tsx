@@ -1,31 +1,31 @@
-import Link from "next/link";
+import NextLink from "next/link";
 
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-[#FAFBFC]">
       <header className="sticky top-0 z-50 border-b border-[#E5EAF1] bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link
+          <NextLink
             href="/"
             className="font-[var(--font-heading)] text-2xl font-semibold tracking-tight text-[#26303D]"
           >
             Matrimony
-          </Link>
+          </NextLink>
 
           <nav className="flex items-center gap-3 sm:gap-4">
-            <Link
+            <NextLink
               href="/login"
               className="rounded-full border border-[#D7DFEB] bg-white px-4 py-2 text-sm font-medium text-[#5F6F94] transition hover:border-[#5F6F94] hover:bg-[#F7F9FC]"
             >
               Login
-            </Link>
+            </NextLink>
 
-            <Link
+            <NextLink
               href="/register"
               className="rounded-full bg-[#5F6F94] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#4E5D80]"
             >
               Register
-            </Link>
+            </NextLink>
           </nav>
         </div>
       </header>
@@ -47,19 +47,19 @@ export default function HomePage() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
+            <NextLink
               href="/register"
               className="rounded-full bg-[#5F6F94] px-6 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#4E5D80]"
             >
               Create Profile
-            </Link>
+            </NextLink>
 
-            <Link
+            <NextLink
               href="/login"
               className="rounded-full border border-[#D7DFEB] bg-white px-6 py-3 text-center text-sm font-semibold text-[#26303D] transition hover:bg-[#F7F9FC]"
             >
               Sign In
-            </Link>
+            </NextLink>
           </div>
         </div>
 

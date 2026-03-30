@@ -1,6 +1,47 @@
-import Link from "next/link";
+"use client";
+
+import { FormEvent, useState } from "react";
+import NextLink from "next/link";
+import { createClient } from "@/lib/supabase/client";
 
 export default function RegisterPage() {
+  const supabase = createClient();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleRegister(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+
+    if (password !== confirmPassword) {
+      setMessage("Passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
+
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
+
+    if (error) {
+      setMessage(error.message);
+      setLoading(false);
+      return;
+    }
+
+    setMessage("Account created. Check your email for confirmation.");
+    setLoading(false);
+    setEmail("");
+    setPassword("");
+    setConfirmPassword("");
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#FAFBFC] px-4 py-10 sm:px-6 lg:px-8">
       <div className="w-full max-w-md rounded-[28px] border border-[#E5EAF1] bg-white p-6 shadow-[0_12px_32px_rgba(38,48,61,0.06)] sm:p-8">
@@ -16,7 +57,7 @@ export default function RegisterPage() {
           Start your matrimony profile with a simple registration.
         </p>
 
-        <form className="mt-6 space-y-4">
+        <form onSubmit={handleRegister} className="mt-6 space-y-4">
           <div>
             <label className="mb-2 block text-sm font-medium text-[#26303D]">
               Email
@@ -24,7 +65,10 @@ export default function RegisterPage() {
             <input
               type="email"
               placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-2xl border border-[#E5EAF1] bg-white px-4 py-3 text-[#26303D] outline-none transition focus:border-[#5F6F94] focus:ring-2 focus:ring-[#DCE4F2]"
+              required
             />
           </div>
 
@@ -35,7 +79,10 @@ export default function RegisterPage() {
             <input
               type="password"
               placeholder="Create password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-2xl border border-[#E5EAF1] bg-white px-4 py-3 text-[#26303D] outline-none transition focus:border-[#5F6F94] focus:ring-2 focus:ring-[#DCE4F2]"
+              required
             />
           </div>
 
@@ -46,23 +93,29 @@ export default function RegisterPage() {
             <input
               type="password"
               placeholder="Confirm password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full rounded-2xl border border-[#E5EAF1] bg-white px-4 py-3 text-[#26303D] outline-none transition focus:border-[#5F6F94] focus:ring-2 focus:ring-[#DCE4F2]"
+              required
             />
           </div>
 
+          {message ? <p className="text-sm text-[#5F6F94]">{message}</p> : null}
+
           <button
             type="submit"
-            className="w-full rounded-2xl bg-[#5F6F94] px-4 py-3 font-semibold text-white transition hover:bg-[#4E5D80]"
+            disabled={loading}
+            className="w-full rounded-2xl bg-[#5F6F94] px-4 py-3 font-semibold text-white transition hover:bg-[#4E5D80] disabled:opacity-60"
           >
-            Register
+            {loading ? "Creating account..." : "Register"}
           </button>
         </form>
 
         <p className="mt-5 text-sm text-[#5C6675]">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-[#5F6F94]">
+          <NextLink href="/login" className="font-medium text-[#5F6F94]">
             Login
-          </Link>
+          </NextLink>
         </p>
       </div>
     </main>
