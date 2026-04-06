@@ -1,10 +1,24 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin";
+import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
-  const { supabase, user, isAdmin } = await requireAdmin();
+  const supabase = await createClient();
 
-  if (!user || !isAdmin) {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
+  const { data: adminRow } = await supabase
+    .from("admins")
+    .select("id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!adminRow) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
@@ -20,7 +34,9 @@ export async function POST(request: Request) {
 
     await supabase
       .from("profiles")
-      .update({ is_blocked: !profile?.is_blocked })
+      .update({
+        is_blocked: !profile?.is_blocked,
+      })
       .eq("id", id);
   }
 

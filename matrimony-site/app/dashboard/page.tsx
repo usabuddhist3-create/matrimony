@@ -1,4 +1,4 @@
-import NextLink from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -53,19 +53,19 @@ export default async function DashboardPage() {
               </p>
 
               <div className="mt-4 flex flex-wrap gap-3">
-                <NextLink
+                <Link
                   href="/profile/create"
                   className="inline-block rounded-xl bg-[#5F6F94] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4E5D80]"
                 >
                   Create / Update
-                </NextLink>
+                </Link>
 
-                <NextLink
+                <Link
                   href={`/profile/${user.id}`}
                   className="inline-block rounded-xl border border-[#E5EAF1] bg-white px-4 py-2 text-sm font-semibold text-[#5F6F94] hover:bg-[#F7F9FC]"
                 >
                   View
-                </NextLink>
+                </Link>
               </div>
             </div>
 
@@ -76,12 +76,12 @@ export default async function DashboardPage() {
               <p className="mt-2 text-sm text-[#5C6675]">
                 Save the kind of partner profile you are looking for.
               </p>
-              <NextLink
+              <Link
                 href="/profile/preferences"
                 className="mt-4 inline-block rounded-xl bg-[#5F6F94] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4E5D80]"
               >
                 Add / Update
-              </NextLink>
+              </Link>
             </div>
 
             <div className="rounded-2xl border border-[#E5EAF1] bg-[#FAFBFC] p-5">
@@ -91,28 +91,28 @@ export default async function DashboardPage() {
               <p className="mt-2 text-sm text-[#5C6675]">
                 Browse approved matrimony profiles with simple filters.
               </p>
-              <NextLink
+              <Link
                 href="/search"
                 className="mt-4 inline-block rounded-xl bg-[#5F6F94] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4E5D80]"
               >
                 Search Now
-              </NextLink>
+              </Link>
             </div>
 
             {isAdmin ? (
               <div className="rounded-2xl border border-[#E5EAF1] bg-[#FAFBFC] p-5">
                 <h2 className="font-[var(--font-heading)] text-xl text-[#26303D]">
-                  Admin
+                  Admin Panel
                 </h2>
                 <p className="mt-2 text-sm text-[#5C6675]">
-                  Access admin tools and site settings.
+                  Manage profiles and block or unblock users.
                 </p>
-                <NextLink
+                <Link
                   href="/admin"
                   className="mt-4 inline-block rounded-xl border border-[#E5EAF1] bg-white px-4 py-2 text-sm font-semibold text-[#5F6F94] hover:bg-[#F7F9FC]"
                 >
-                  Admin Panel
-                </NextLink>
+                  Open Admin Panel
+                </Link>
               </div>
             ) : null}
           </div>

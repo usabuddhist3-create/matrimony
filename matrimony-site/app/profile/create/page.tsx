@@ -11,6 +11,7 @@ export default function CreateProfilePage() {
 
   const [pageLoading, setPageLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [message, setMessage] = useState("");
   const [hasProfile, setHasProfile] = useState(false);
 
@@ -30,6 +31,7 @@ export default function CreateProfilePage() {
   const [city, setCity] = useState("");
   const [familyDetails, setFamilyDetails] = useState("");
   const [aboutMe, setAboutMe] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
 
   useEffect(() => {
     async function loadProfile() {
@@ -72,6 +74,7 @@ export default function CreateProfilePage() {
         setCity(data.city ?? "");
         setFamilyDetails(data.family_details ?? "");
         setAboutMe(data.about_me ?? "");
+        setPhotoUrl(data.photo_url ?? "");
       }
 
       setPageLoading(false);
@@ -79,6 +82,44 @@ export default function CreateProfilePage() {
 
     loadProfile();
   }, [router, supabase]);
+
+  async function handlePhotoUpload(file: File) {
+    setUploadingPhoto(true);
+    setMessage("");
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      setMessage("You must be logged in.");
+      setUploadingPhoto(false);
+      return;
+    }
+
+    const fileExt = file.name.split(".").pop();
+    const filePath = `${user.id}/profile-photo-${Date.now()}.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("profile-photos")
+      .upload(filePath, file, {
+        upsert: true,
+      });
+
+    if (uploadError) {
+      setMessage(uploadError.message);
+      setUploadingPhoto(false);
+      return;
+    }
+
+    const { data } = supabase.storage
+      .from("profile-photos")
+      .getPublicUrl(filePath);
+
+    setPhotoUrl(data.publicUrl);
+    setUploadingPhoto(false);
+    setMessage("Photo uploaded successfully.");
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -114,6 +155,9 @@ export default function CreateProfilePage() {
       city: city.trim() || null,
       family_details: familyDetails.trim() || null,
       about_me: aboutMe.trim() || null,
+      photo_url: photoUrl || null,
+      approval_status: "approved",
+      is_blocked: false,
       updated_at: new Date().toISOString(),
     };
 
@@ -161,11 +205,37 @@ export default function CreateProfilePage() {
             {hasProfile ? "Edit your profile" : "Complete your profile"}
           </h1>
 
-          <p className="mt-2 text-sm leading-6 text-[#5C6675]">
-            Fill in your matrimony biodata. You can update it anytime.
-          </p>
-
           <form onSubmit={handleSubmit} className="mt-8 grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">
+                Profile Photo
+              </label>
+
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt="Profile"
+                  className="mb-4 h-28 w-28 rounded-2xl object-cover border border-[#E5EAF1]"
+                />
+              ) : null}
+
+              <input
+                type="file"
+                accept="image/*"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    await handlePhotoUpload(file);
+                  }
+                }}
+                className="w-full rounded-2xl border border-[#E5EAF1] px-4 py-3"
+              />
+
+              {uploadingPhoto ? (
+                <p className="mt-2 text-sm text-[#5C6675]">Uploading photo...</p>
+              ) : null}
+            </div>
+
             <div className="sm:col-span-2">
               <label className="mb-2 block text-sm font-medium text-[#26303D]">
                 Full Name
@@ -208,9 +278,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                Religion
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">Religion</label>
               <input
                 type="text"
                 value={religion}
@@ -220,9 +288,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                Caste / Community
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">Caste / Community</label>
               <input
                 type="text"
                 value={caste}
@@ -232,9 +298,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                Mother Tongue
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">Mother Tongue</label>
               <input
                 type="text"
                 value={motherTongue}
@@ -244,9 +308,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                Marital Status
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">Marital Status</label>
               <input
                 type="text"
                 value={maritalStatus}
@@ -256,9 +318,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                Height (cm)
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">Height (cm)</label>
               <input
                 type="number"
                 value={heightCm}
@@ -268,9 +328,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                Education
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">Education</label>
               <input
                 type="text"
                 value={education}
@@ -280,9 +338,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                Occupation
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">Occupation</label>
               <input
                 type="text"
                 value={occupation}
@@ -292,9 +348,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                Income
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">Income</label>
               <input
                 type="text"
                 value={income}
@@ -304,9 +358,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                Country
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">Country</label>
               <input
                 type="text"
                 value={country}
@@ -316,9 +368,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                State
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">State</label>
               <input
                 type="text"
                 value={stateName}
@@ -328,9 +378,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                City
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">City</label>
               <input
                 type="text"
                 value={city}
@@ -340,9 +388,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                Family Details
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">Family Details</label>
               <textarea
                 value={familyDetails}
                 onChange={(e) => setFamilyDetails(e.target.value)}
@@ -352,9 +398,7 @@ export default function CreateProfilePage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-2 block text-sm font-medium text-[#26303D]">
-                About Me
-              </label>
+              <label className="mb-2 block text-sm font-medium text-[#26303D]">About Me</label>
               <textarea
                 value={aboutMe}
                 onChange={(e) => setAboutMe(e.target.value)}
@@ -373,11 +417,7 @@ export default function CreateProfilePage() {
                 disabled={saving}
                 className="w-full rounded-2xl bg-[#5F6F94] px-4 py-3 font-semibold text-white transition hover:bg-[#4E5D80] disabled:opacity-60"
               >
-                {saving
-                  ? "Saving..."
-                  : hasProfile
-                  ? "Update Profile"
-                  : "Save Profile"}
+                {saving ? "Saving..." : hasProfile ? "Update Profile" : "Save Profile"}
               </button>
             </div>
           </form>
